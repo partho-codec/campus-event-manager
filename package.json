@@ -1,0 +1,36 @@
+{
+  "name": "campus-event-manager",
+  "version": "1.0.0",
+  "description": "Full-stack Campus Event Manager web application with Express, SQLite, Design Patterns, Swagger, Jest, Selenium, and GitHub Actions CI.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "jest --coverage --runInBand",
+    "test:selenium": "node tests/selenium.test.js"
+  },
+  "keywords": [
+    "campus-event-manager",
+    "express",
+    "sqlite",
+    "design-patterns",
+    "swagger",
+    "jest",
+    "selenium"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.8.1",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "selenium-webdriver": "^4.29.0",
+    "supertest": "^7.0.0"
+  }
+}
