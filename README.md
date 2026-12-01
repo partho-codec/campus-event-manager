@@ -123,3 +123,4 @@ Runs `tests/selenium.test.js` in headless Chrome: starts the server on an epheme
 2. Sets up Node.js 22 with npm caching
 3. Installs dependencies (`npm ci`)
 4. Runs `npm test` (Jest unit, mock, and Supertest API tests with coverage)
+Minor UI note
