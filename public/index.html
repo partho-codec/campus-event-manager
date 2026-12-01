@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Event Manager</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <span class="brand-icon">🎓</span>
+        <div>
+          <h1>Campus Event Manager</h1>
+          <p class="brand-sub">Events • RSVPs • Venues • Notifications</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary Navigation">
+        <button class="nav-tab active" data-tab="events">Events</button>
+        <button class="nav-tab" data-tab="rsvps">My RSVPs</button>
+        <button class="nav-tab" data-tab="venues">Venues</button>
+        <button class="nav-tab" data-tab="notifications">
+          Notifications <span id="unread-badge" class="badge hidden">0</span>
+        </button>
+        <a class="nav-link" href="/api-docs" target="_blank" rel="noopener">Swagger Docs ↗</a>
+      </nav>
+
+      <div id="auth-controls" class="auth-controls">
+        <button id="open-login-btn" class="btn btn-outline">Login</button>
+        <button id="open-register-btn" class="btn btn-primary">Register</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Summary Hero Bar -->
+    <section class="stats-bar">
+      <div class="stat-card">
+        <span class="stat-label">Upcoming Events</span>
+        <strong id="stat-events">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Campus Venues</span>
+        <strong id="stat-venues">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Unread Notifications</span>
+        <strong id="stat-notifications">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Account Status</span>
+        <strong id="stat-role">Guest</strong>
+      </div>
+    </section>
+
+    <!-- MODULE 2 & 3: EVENTS TAB -->
+    <section id="tab-events" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Campus Events</h2>
+          <p class="muted">Browse Workshops, Seminars, and Cultural programs created via the Factory Pattern.</p>
+        </div>
+        <button id="create-event-btn" class="btn btn-primary hidden">+ Create Event</button>
+      </div>
+
+      <div class="filter-bar">
+        <input
+          type="text"
+          id="event-search"
+          placeholder="Search events by title or description..."
+          aria-label="Search events"
+        />
+        <select id="event-type-filter" aria-label="Filter by event type">
+          <option value="">All Types</option>
+          <option value="Workshop">Workshop</option>
+          <option value="Seminar">Seminar</option>
+          <option value="Cultural">Cultural</option>
+        </select>
+        <button id="refresh-events-btn" class="btn btn-outline">Refresh</button>
+      </div>
+
+      <div id="events-list" class="card-grid">
+        <p class="muted">Loading campus events...</p>
+      </div>
+    </section>
+
+    <!-- MODULE 3: MY RSVPS TAB -->
+    <section id="tab-rsvps" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>My Event Registrations (RSVPs)</h2>
+          <p class="muted">Manage your confirmed seats. Seat limits are enforced automatically.</p>
+        </div>
+      </div>
+      <div id="rsvps-list" class="card-grid">
+        <p class="muted">Please log in to view your registered events.</p>
+      </div>
+    </section>
+
+    <!-- MODULE 4: VENUES TAB -->
+    <section id="tab-venues" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Venue &amp; Resource Management</h2>
+          <p class="muted">Assign rooms with double-booking prevention and capacity checks.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Check Venue Availability</h3>
+          <p class="muted small">Find venues free of overlapping bookings for a date &amp; time slot.</p>
+          <form id="availability-form" class="form-grid">
+            <label>
+              Date
+              <input type="date" id="avail-date" required value="2026-12-15" />
+            </label>
+            <label>
+              Start Time
+              <input type="time" id="avail-start" required value="10:00" />
+            </label>
+            <label>
+              End Time
+              <input type="time" id="avail-end" required value="12:00" />
+            </label>
+            <button type="submit" class="btn btn-primary">Check Free Venues</button>
+          </form>
+          <div id="availability-result" class="availability-result"></div>
+        </div>
+
+        <div id="admin-venue-card" class="card hidden">
+          <h3>Add New Venue (Admin)</h3>
+          <form id="create-venue-form" class="form-grid">
+            <label>
+              Venue Name
+              <input type="text" id="venue-name" placeholder="e.g. Robotics Lab 204" required />
+            </label>
+            <label>
+              Location
+              <input type="text" id="venue-location" placeholder="e.g. Engineering Block, 2nd Floor" required />
+            </label>
+            <label>
+              Capacity
+              <input type="number" id="venue-capacity" min="1" value="50" required />
+            </label>
+            <label>
+              Resources
+              <input type="text" id="venue-resources" placeholder="Projector, Audio, Wi-Fi" />
+            </label>
+            <button type="submit" class="btn btn-primary">Create Venue</button>
+          </form>
+        </div>
+      </div>
+
+      <h3 class="section-subheading">All Campus Venues</h3>
+      <div id="venues-list" class="card-grid">
+        <p class="muted">Loading venues...</p>
+      </div>
+    </section>
+
+    <!-- MODULE 5: NOTIFICATIONS TAB -->
+    <section id="tab-notifications" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Notifications &amp; Announcements</h2>
+          <p class="muted">Powered by the Observer Pattern — logs every event creation, update, deletion, and RSVP.</p>
+        </div>
+        <button id="mark-all-read-btn" class="btn btn-outline">Mark All Read</button>
+      </div>
+
+      <div id="admin-announcement-card" class="card hidden" style="margin-bottom: 1.5rem;">
+        <h3>Post Campus Announcement (Admin)</h3>
+        <form id="announcement-form" class="form-grid">
+          <label>
+            Title
+            <input type="text" id="ann-title" placeholder="Announcement title" required />
+          </label>
+          <label>
+            Message
+            <textarea id="ann-message" rows="2" placeholder="Write your campus-wide message..." required></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Publish Announcement</button>
+        </form>
+      </div>
+
+      <div id="notifications-list" class="notification-feed">
+        <p class="muted">Loading notifications...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- AUTH MODAL (Module 1) -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="auth-modal-title">Login</h3>
+        <button class="icon-btn" data-close-modal="auth-modal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-auth-mode="login">Login</button>
+        <button class="modal-tab" data-auth-mode="register">Register</button>
+      </div>
+
+      <form id="auth-form" class="form-grid">
+        <label id="auth-name-group" class="hidden">
+          Full Name
+          <input type="text" id="auth-name" placeholder="Alex Student" />
+        </label>
+        <label>
+          Email
+          <input type="email" id="auth-email" placeholder="student@campus.edu" required />
+        </label>
+        <label>
+          Password
+          <input type="password" id="auth-password" placeholder="Min. 6 characters" required minlength="6" />
+        </label>
+        <label id="auth-role-group" class="hidden">
+          Account Role
+          <select id="auth-role">
+            <option value="student">Student</option>
+            <option value="admin">Admin</option>
+          </select>
+        </label>
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary">Sign In</button>
+      </form>
+
+      <div class="demo-box">
+        <p class="small muted"><strong>Quick Demo Accounts:</strong></p>
+        <div class="demo-actions">
+          <button type="button" id="demo-admin-btn" class="btn btn-sm btn-outline">Fill Admin</button>
+          <button type="button" id="demo-student-btn" class="btn btn-sm btn-outline">Fill Student</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENT CREATE / EDIT MODAL (Module 2) -->
+  <div id="event-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h3 id="event-modal-title">Create Campus Event</h3>
+        <button class="icon-btn" data-close-modal="event-modal" aria-label="Close">✕</button>
+      </div>
+
+      <form id="event-form" class="form-grid">
+        <input type="hidden" id="event-id" />
+        <label>
+          Event Title
+          <input type="text" id="event-title" placeholder="e.g. Node.js Architecture Workshop" required />
+        </label>
+        <label>
+          Event Type (Factory Pattern)
+          <select id="event-type" required>
+            <option value="Workshop">Workshop (Hands-on, Certificate)</option>
+            <option value="Seminar">Seminar (Academic, Q&amp;A)</option>
+            <option value="Cultural">Cultural (Stage, Program)</option>
+          </select>
+        </label>
+        <label class="full-width">
+          Description
+          <textarea id="event-description" rows="3" placeholder="Describe the event..." required></textarea>
+        </label>
+        <label>
+          Date
+          <input type="date" id="event-date" required />
+        </label>
+        <label>
+          Seat Limit
+          <input type="number" id="event-seat-limit" min="1" value="30" required />
+        </label>
+        <label>
+          Start Time
+          <input type="time" id="event-start-time" required value="10:00" />
+        </label>
+        <label>
+          End Time
+          <input type="time" id="event-end-time" required value="12:00" />
+        </label>
+        <label class="full-width">
+          Assigned Venue (Double-booking checked automatically)
+          <select id="event-venue-id">
+            <option value="">-- No Venue Assigned --</option>
+          </select>
+        </label>
+        <div class="modal-footer full-width">
+          <button type="button" class="btn btn-outline" data-close-modal="event-modal">Cancel</button>
+          <button type="submit" id="event-submit-btn" class="btn btn-primary">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ATTENDEES MODAL (Module 3 Admin View) -->
+  <div id="attendees-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="attendees-modal-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="attendees-modal-title">Registered Attendees</h3>
+        <button class="icon-btn" data-close-modal="attendees-modal" aria-label="Close">✕</button>
+      </div>
+      <div id="attendees-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
