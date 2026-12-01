@@ -1,4 +1,4 @@
-# Campus Event Manager
+# Campus Event Manager - Branch
 
 A clean, modular full-stack web application built with **Node.js**, **Express**, **SQLite (`better-sqlite3`)**, and a **Vanilla HTML/CSS/JS** frontend. Designed to demonstrate five complete functional modules, three Gang-of-Four design patterns across two categories, Swagger/OpenAPI documentation, automated testing (Jest, Supertest, Mocks, Coverage, Selenium WebDriver), and GitHub Actions CI/CD.
 
